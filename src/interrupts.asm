@@ -1,19 +1,19 @@
 [BITS 32]
 
 
-%macro ISR_NOERR 1
-    global isr%1
+%macro TR_NOERR 1
+[GLOBAL tr_%1]
 
-isr%1:
+tr_%1:
     push dword 0       ; default error_code
     push dword %1      ; vector number
     jmp save_context
 %endmacro
 
-%macro ISR_ERR 1
-    global isr%1
+%macro TR_ERR 1
+[GLOBAL tr_%1]
 
-isr%1:
+tr_%1:
     push dword %1      ; vector number
     jmp save_context
 %endmacro
@@ -24,20 +24,20 @@ isr%1:
 %rep 256
 
     %if i = 8 || i = 10 || i = 11 || i = 12 || i = 13 || i = 14 || i = 17
-        ISR_ERR i
+        TR_ERR i
     %else
-        ISR_NOERR i
+        TR_NOERR i
     %endif
 
     %assign i i + 1
 
 %endrep
 
-[GLOBAL isr_stub_table]
-isr_stub_table:
+[GLOBAL interrupt_descriptors_table]
+interrupt_descriptors_table:
 %assign i 0
 %rep 256
-    dd isr %+ i
+    dd tr_%+ i
     %assign i i + 1
 %endrep
 
@@ -74,9 +74,42 @@ save_context:
 
 [GLOBAL exp1]
 exp1:
+    mov eax, 0x11111111
+    mov ebx, 0x22222222
+    mov ecx, 0x33333333
+    mov edx, 0x44444444
+    mov esi, 0x55555555
+    mov edi, 0x66666666
+    mov ebp, 0x77777777
   mov eax, 1
   xor edx, edx
   mov ebx, 0
   div ebx
   ret
 
+[GLOBAL exp2]
+exp2:
+    mov eax, 0x11111111
+    mov ebx, 0x22222222
+    mov ecx, 0x33333333
+    mov edx, 0x44444444
+    mov esi, 0x55555555
+    mov edi, 0x66666666
+    mov ebp, 0x77777777
+
+    int 0x30
+    ret
+
+[GLOBAL exp3]
+exp3:
+    mov eax, 0x11111111
+    mov ebx, 0x22222222
+    mov ecx, 0x33333333
+    mov edx, 0x44444444
+    mov esi, 0x55555555
+    mov edi, 0x66666666
+    mov ebp, 0x77777777
+
+    sti
+    .loop:
+        jmp .loop

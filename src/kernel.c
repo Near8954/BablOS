@@ -23,6 +23,6 @@ void test() {
 
 void kernel_entry() {
   init_interrupts();
-  exp1();
+  exp3();
   infloop();
 }

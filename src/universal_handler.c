@@ -2,9 +2,9 @@
 #include "allocator.h"
 #include "kernel_panic.h"
 interrupt_descriptor* IDT;
-extern uint32_t isr_stub_table[256];
+extern u32 interrupt_descriptors_table[256];
 
-void idt_set_gate(uint8_t vector, uint32_t handler) {
+void idt_set_gate(u8 vector, u32 handler) {
   IDT[vector].offset1 = handler & 0xFFFF;
   IDT[vector].segment_selector = 0x08;
   IDT[vector].reserved = 0;
@@ -14,11 +14,11 @@ void idt_set_gate(uint8_t vector, uint32_t handler) {
 
 void init_interrupts() {
   IDT = calloc_undead(256 * sizeof(interrupt_descriptor), 8);
-  for (uint32_t i = 0; i < 256; ++i) {
-    idt_set_gate(i, isr_stub_table[i]);
+  for (u32 i = 0; i < 256; ++i) {
+    idt_set_gate(i, interrupt_descriptors_table[i]);
   }
   idtr descriptor;
-  descriptor.base = (uint32_t)IDT;
+  descriptor.base = (u32)IDT;
   descriptor.limit = sizeof(interrupt_descriptor) * 256 - 1;
   idt_load(&descriptor);
 }
