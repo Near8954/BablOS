@@ -48,6 +48,22 @@ idt_load:
   ret
 
 [EXTERN universal_handler]
+
+[GLOBAL out_byte] ; void out_byte(port, value)
+out_byte:
+    mov dx, [esp + 4]
+    mov al, [esp+8]
+    out dx, al
+    ret
+
+[GLOBAL in_byte] ; u8 (value) in_byte(port)
+in_byte:
+    mov dx, [esp+4]
+    in al, dx
+    movzx eax, al
+    ret
+
+
 [GLOBAL save_context]
 save_context:
   push ds
@@ -71,6 +87,17 @@ save_context:
   push ebx
 
   call universal_handler
+
+  mov esp, ebx
+  popa
+  pop gs
+  pop fs
+  pop es
+  pop ds
+  add esp, 8
+
+  iret
+
 
 [GLOBAL exp1]
 exp1:

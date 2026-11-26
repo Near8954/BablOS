@@ -1,7 +1,11 @@
-#include "printf.h"
 #include "allocator.h"
 #include "kernel_panic.h"
-#include "universal_handler.h"
+#include "pic8259.h"
+
+int global = 0;
+
+extern void sti();
+
 void infloop();
 
 void test() {
@@ -21,8 +25,28 @@ void test() {
   }
 }
 
-void kernel_entry() {
-  init_interrupts();
-  exp3();
+void timer_handler(context* ctx) {
+
+  printf("%d ", global++);
+  //print_context(ctx);
+  pic8259_send_EOI(TIMER);
+  //infloop();
+}
+void keyboard_handler(context* ctx) {
+  print_context(ctx);
+  pic8259_send_EOI(KEYBOARD);
+}
+
+void test_4() {
+  init_printer();
+  init_interrupts(INTERRUPT_GATE);
+  init_pic8259(1);
+  pic8259_enable_device(TIMER, timer_handler);
+  //pic8259_enable_device(KEYBOARD, keyboard_handler);
+  sti();
   infloop();
+}
+
+void kernel_entry() {
+  test_4();
 }

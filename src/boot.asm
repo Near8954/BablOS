@@ -91,6 +91,11 @@ cli:
   cli
   ret
 
+[GLOBAL sti]
+sti:
+  sti
+  ret
+
 [GLOBAL infloop]
 infloop:
   jmp infloop
