@@ -26,7 +26,7 @@ void test(void) {
 
 #define MANUAL_EOI 0
 #define AUTO_EOI 1
-#define NESTING_LIMIT 5
+#define NESTING_LIMIT 15
 #define KEYBOARD_PORT 0x60
 
 static void start_test(u8 gate, int auto_eoi, handler timer, handler keyboard) {
@@ -140,9 +140,11 @@ static void mask_timer_and_wait(context* ctx) {
   out_byte(data_master, in_byte(data_master) | (1 << TIMER));
   printf("Delay 1 (IF=0)\n");
   delay();
+  printf("Delay 1 ended\n");
   sti();
   printf("Delay 2 (IF=1)\n");
   delay();
+  printf("Delay 2 ended\n");
   printf("Done\n");
 }
 
