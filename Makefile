@@ -10,12 +10,19 @@ LDFLAGS = -m elf_i386 -T link.ld
 OBJCOPY = objcopy
 
 # Modules
-KERNEL_OBJS = .tmp/kernel.o .tmp/vga_driver.o .tmp/memutils.o .tmp/printf.o .tmp/kernel_panic.o .tmp/allocator.o .tmp/universal_handler.o .tmp/interrupts.o .tmp/pic8259.o
+KERNEL_OBJS = .tmp/kernel.o .tmp/tests.o .tmp/vga_driver.o .tmp/memutils.o .tmp/printf.o .tmp/kernel_panic.o .tmp/allocator.o .tmp/universal_handler.o .tmp/interrupts.o .tmp/pic8259.o
 
 # =============================================================================
 # Tasks
 
 all: clean build test
+
+$(KERNEL_OBJS): | .tmp
+
+.tmp:
+	mkdir -p .tmp
+
+.tmp/kernel.o .tmp/tests.o: src/kernel.h src/tests.h
 
 .tmp/%.o: src/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
@@ -44,10 +51,10 @@ clean:
 	mkdir -p .tmp
 
 test: build
-	qemu-system-i386 -cpu pentium2 -m 1g -drive file=boot.img,format=raw,if=floppy -device VGA -display curses -audiodev none,id=snd0
+	qemu-system-i386 -cpu pentium2 -m 1g -drive file=boot.img,format=raw,if=floppy -device VGA -monitor stdio -audiodev none,id=snd0
 
 debug: build
-	qemu-system-i386 -cpu pentium2 -m 1g -drive file=boot.img,format=raw,if=floppy -device VGA -display curses -s -S &
+	qemu-system-i386 -cpu pentium2 -m 1g -drive file=boot.img,format=raw,if=floppy -device VGA -monitor stdio -s -S &
 	gdb .tmp/os.elf
 
 .PHONY: all build clean test debug

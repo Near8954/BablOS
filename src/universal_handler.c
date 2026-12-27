@@ -2,7 +2,6 @@
 #include "allocator.h"
 #include "kernel_panic.h"
 interrupt_descriptor* IDT;
-extern u32 interrupt_descriptors_table[256];
 handler interrupt_handlers[256] = {0};
 
 void idt_set_gate(u8 vector, u32 handler, u8 type) {

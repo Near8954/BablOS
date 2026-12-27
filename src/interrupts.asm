@@ -98,6 +98,21 @@ save_context:
 
   iret
 
+[GLOBAL restore_context]
+restore_context:
+  mov esp, [esp + 4]
+
+  popa
+
+  pop gs
+  pop fs
+  pop es
+  pop ds
+
+  add esp, 8  ; skip vector and error_code
+
+  iret
+
 
 [GLOBAL exp1]
 exp1:
@@ -140,3 +155,9 @@ exp3:
     sti
     .loop:
         jmp .loop
+
+[GLOBAL print]
+print:
+  mov eax, [esp + 4]
+  int 0x30
+  ret

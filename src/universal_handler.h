@@ -24,6 +24,9 @@ typedef struct {
   u32 eip;
   u32 cs;
   u32 eflags;
+
+  u32 user_esp;
+  u32 user_ss;
 } context;
 #pragma pack(pop)
 
@@ -44,11 +47,13 @@ typedef struct {
 } interrupt_descriptor;
 #pragma pack(pop)
 
-_Static_assert(sizeof(context) == 68, "context size mismatch");
+_Static_assert(sizeof(context) == 76, "context size mismatch");
 
 _Static_assert(sizeof(idtr) == 6, "idtr size mismatch");
 
 _Static_assert(sizeof(interrupt_descriptor) == 8, "interrupt_descriptor size mismatch");
+
+extern u32 interrupt_descriptors_table[256];
 
 typedef void (*handler)(context* ctx);
 extern handler interrupt_handlers[256];

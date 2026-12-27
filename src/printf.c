@@ -98,6 +98,10 @@ void vprintf(const char* fmt, va_list args) {
     switch (*cur) {
       case 'd': {
         int val = va_arg(args, int);
+        //if (val == 0) {
+        //  print_string("GOTCHA!");
+        //  while (1) {}
+        //}
         print_int(val);
         break;
       }
